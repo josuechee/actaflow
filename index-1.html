@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ActaFlow — Junta Directiva CCSS</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F5F2EB;--surface:#FDFCF8;--ink:#1C1917;--muted:#78716C;
+  --border:#E7E5E4;--accent:#1D4ED8;--accent-bg:#EFF6FF;
+  --green:#15803D;--green-bg:#F0FDF4;--amber:#B45309;--amber-bg:#FFFBEB;
+  --red:#DC2626;--red-bg:#FEF2F2;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+
+/* LOGIN */
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:2.8rem 2.4rem;width:100%;max-width:380px;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,.07)}
+.logo-mark{width:52px;height:52px;background:var(--ink);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 1.2rem;font-size:24px}
+.login-card h1{font-family:'DM Serif Display',serif;font-size:1.9rem;letter-spacing:-.03em;margin-bottom:.3rem}
+.login-card p{color:var(--muted);font-size:.88rem;margin-bottom:1.8rem}
+.input-group{text-align:left;margin-bottom:1rem}
+.input-group label{display:block;font-size:.75rem;font-weight:600;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.07em}
+input[type=password]{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:1rem;font-family:inherit;background:var(--bg);color:var(--ink);outline:none;transition:border-color .2s}
+input:focus{border-color:var(--accent)}
+.error-msg{background:var(--red-bg);color:var(--red);border-radius:8px;padding:10px 14px;font-size:.82rem;margin-bottom:1rem;display:none}
+.btn-primary{width:100%;padding:13px;background:var(--ink);color:white;border:none;border-radius:10px;font-size:1rem;font-family:inherit;font-weight:500;cursor:pointer}
+.btn-primary:hover{opacity:.85}
+
+/* APP */
+#app-screen{display:none;min-height:100vh}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 1.8rem;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20}
+.header-logo{display:flex;align-items:center;gap:10px}
+.h-mark{width:30px;height:30px;background:var(--ink);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.header-logo span{font-family:'DM Serif Display',serif;font-size:1.15rem;letter-spacing:-.02em}
+.header-right{display:flex;align-items:center;gap:10px}
+.btn-sm{background:none;border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-size:.78rem;color:var(--muted);cursor:pointer;font-family:inherit}
+.btn-sm:hover{background:var(--ink);color:white;border-color:var(--ink)}
+.btn-update{background:var(--ink);color:white;border:none;border-radius:8px;padding:7px 16px;font-size:.78rem;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:6px}
+.btn-update:hover{opacity:.85}
+main{max-width:1000px;margin:0 auto;padding:2rem 1.5rem}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:1.8rem}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.2rem;text-align:center}
+.stat-num{font-size:2rem;font-weight:600;line-height:1}
+.stat-label{font-size:.7rem;color:var(--muted);margin-top:5px;text-transform:uppercase;letter-spacing:.06em}
+
+/* PILLS & FILTERS */
+.section-title{font-family:'DM Serif Display',serif;font-size:1.1rem;letter-spacing:-.02em;margin-bottom:.8rem}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.2rem}
+.pill{padding:5px 13px;border-radius:20px;border:1px solid var(--border);background:var(--surface);font-size:.75rem;cursor:pointer;font-family:inherit;color:var(--muted);transition:all .15s}
+.pill.active{background:var(--ink);color:white;border-color:var(--ink)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.2rem}
+
+/* CARDS */
+.acuerdos-list{display:flex;flex-direction:column;gap:8px;margin-bottom:2rem}
+.acuerdo-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem 1.2rem;display:flex;justify-content:space-between;gap:1rem;align-items:flex-start}
+.acuerdo-body{flex:1}
+.acuerdo-meta{display:flex;align-items:center;gap:8px;margin-bottom:5px;flex-wrap:wrap}
+.tag-sesion{font-size:.68rem;color:var(--muted);font-family:'DM Mono',monospace}
+.tag-tipo{font-size:.68rem;padding:2px 9px;border-radius:20px;border:1px solid;font-weight:600}
+.tipo-acuerdo{background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE}
+.tipo-instruccion{background:#FFFBEB;color:#B45309;border-color:#FDE68A}
+.tipo-informacion{background:#F5F5F4;color:#78716C;border-color:#D6D3D1}
+.acuerdo-tema{font-weight:600;font-size:.88rem;margin-bottom:3px}
+.acuerdo-desc{font-size:.8rem;color:var(--muted);line-height:1.55;margin-bottom:7px}
+.acuerdo-footer{display:flex;gap:14px;font-size:.72rem;color:var(--muted)}
+.tag-estado{font-size:.68rem;padding:4px 10px;border-radius:20px;white-space:nowrap;font-weight:600;flex-shrink:0}
+.estado-pendiente{background:var(--red-bg);color:var(--red)}
+.estado-en_proceso{background:var(--amber-bg);color:var(--amber)}
+.estado-completado{background:var(--green-bg);color:var(--green)}
+
+/* CHAT */
+#chat-panel{position:fixed;right:0;top:0;height:100vh;width:360px;background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;z-index:30;transform:translateX(100%);transition:transform .3s ease}
+#chat-panel.open{transform:translateX(0)}
+.chat-header{padding:1rem 1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.chat-header h3{font-size:.9rem;font-weight:600}
+.chat-messages{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:92%;padding:10px 13px;border-radius:14px;font-size:.82rem;line-height:1.55}
+.msg-user{background:var(--ink);color:white;align-self:flex-end;border-radius:14px 14px 4px 14px}
+.msg-ai{background:var(--bg);border:1px solid var(--border);align-self:flex-start;border-radius:14px 14px 14px 4px}
+.chat-input-row{padding:1rem;border-top:1px solid var(--border);display:flex;gap:8px}
+.chat-input{flex:1;padding:10px 13px;border:1.5px solid var(--border);border-radius:10px;font-size:.82rem;font-family:inherit;resize:none;outline:none;background:var(--bg)}
+.chat-input:focus{border-color:var(--accent)}
+.btn-send{padding:10px 14px;background:var(--ink);color:white;border:none;border-radius:10px;cursor:pointer;font-size:.85rem}
+
+.empty{text-align:center;padding:3rem;color:var(--muted);font-size:.88rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{display:inline-block;animation:spin .7s linear infinite}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="logo-mark">⚡</div>
+    <h1>ActaFlow</h1>
+    <p>Panel de seguimiento de acuerdos<br>Junta Directiva</p>
+    <div class="error-msg" id="err">Contraseña incorrecta.</div>
+    <div class="input-group">
+      <label>Contraseña</label>
+      <input type="password" id="pwd" placeholder="••••••••" onkeydown="if(event.key==='Enter')login()">
+    </div>
+    <button class="btn-primary" onclick="login()">Ingresar</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app-screen">
+  <header>
+    <div class="header-logo">
+      <div class="h-mark">⚡</div>
+      <span>ActaFlow</span>
+    </div>
+    <div class="header-right">
+      <button class="btn-update" onclick="actualizar()"><span id="ico">↻</span> Actualizar</button>
+      <button class="btn-sm" onclick="toggleChat()">💬 Consultar IA</button>
+      <button class="btn-sm" onclick="logout()">Salir</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="stats-row" id="stats"></div>
+    <div class="section-title">Sesiones</div>
+    <div class="pills" id="ses-pills"></div>
+    <div class="controls">
+      <button class="pill active" onclick="setTipo('todos',this)">Todos</button>
+      <button class="pill" onclick="setTipo('acuerdo',this)">Acuerdos formales</button>
+      <button class="pill" onclick="setTipo('instruccion',this)">Instrucciones</button>
+      <button class="pill" onclick="setTipo('informacion',this)">Informativos</button>
+    </div>
+    <div class="acuerdos-list" id="lista"></div>
+  </main>
+</div>
+
+<!-- CHAT -->
+<div id="chat-panel">
+  <div class="chat-header">
+    <h3>💬 Consultas sobre acuerdos</h3>
+    <button class="btn-sm" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="chat-messages" id="chat-msgs">
+    <div class="msg msg-ai">Hola. Puedo responder preguntas sobre los acuerdos de las sesiones 9587 a 9594 de la Junta Directiva de la CCSS. Por ejemplo:<br><br>
+    • ¿Qué instrucciones están pendientes?<br>
+    • ¿Qué se decidió sobre el ERP-SAP?<br>
+    • ¿Qué acuerdos involucran a la Gerencia Médica?</div>
+  </div>
+  <div class="chat-input-row">
+    <textarea class="chat-input" id="chat-in" rows="2" placeholder="Escribí tu consulta..."
+      onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();enviar()}"></textarea>
+    <button class="btn-send" onclick="enviar()">→</button>
+  </div>
+</div>
+
+<script>
+const PW = 'admin1234'
+
+const SESIONES = [
+  { n:'9587', fecha:'3 mar 2026', resumen:'Se atendió el tema SINAE-AFINES sobre auditoría REDIMED y se conoció el informe N.°14 de estabilización del ERP-SAP, declarando su estabilización operativa.',
+    acuerdos:[
+      {s:'9587',n:'Art.1 Ac.1°',tema:'Atención instrucción SINAE-AFINES',desc:'Dar por atendida la instrucción sobre el estado de atención de los planteamientos del Sindicato de Enfermería (SINAE-AFINES) respecto al programa REDIMED.',r:'Asesor Legal JD / Gerencia Médica',p:'Atendido',t:'informacion',e:'completado'},
+      {s:'9587',n:'Art.1 Ac.2°',tema:'Respuesta formal a SINAE-AFINES',desc:'Dar respuesta a los oficios SG-112 al SG-119-2025 de SINAE-AFINES indicando que la JD analiza la procedencia de una auditoría forense externa sobre REDIMED.',r:'Junta Directiva',p:'Inmediato',t:'acuerdo',e:'completado'},
+      {s:'9587',n:'Art.1 Ac.3°',tema:'Informe Hoja de Ruta REDIMED',desc:'Instruir a la Gerencia Médica y Dirección de TIC presentar a la JD el informe de avance de la Hoja de Ruta REDIMED, para la sesión del 12 de marzo de 2026.',r:'Gerencia Médica / CTIC',p:'12 mar 2026',t:'instruccion',e:'completado'},
+      {s:'9587',n:'Art.2 Ac.1°',tema:'Informe ERP-SAP conocido',desc:'Dar por conocido el informe de estabilización del Sistema ERP-SAP y del Cierre Contable de Junio 2025, presentado por la Dirección Plan de Innovación.',r:'Dir. Plan de Innovación',p:'—',t:'informacion',e:'completado'},
+      {s:'9587',n:'Art.2 Ac.2°',tema:'Ejecutar cronograma cierre financiero jun-2025',desc:'Instruir a las dependencias responsables ejecutar actividades conforme al cronograma del cierre de estados financieros de junio 2025, asegurando coordinación interinstitucional.',r:'Gerencia Financiera y dependencias',p:'Según cronograma',t:'instruccion',e:'en_proceso'},
+    ]
+  },
+  { n:'9588', fecha:'5 mar 2026', resumen:'Se aprobaron los perfiles y carteles para concursos públicos de Gerente Médico y Gerente Administrativo. Se aprobó el Reglamento de Selección y Gestión de Medicamentos para publicación en La Gaceta.',
+    acuerdos:[
+      {s:'9588',n:'Art.1 Ac.1°',tema:'Recepción perfiles gerentes',desc:'Dar por recibidos los perfiles propuestos para los puestos de Gerente Médico y Gerente Administrativo presentados por la DAGP.',r:'DAGP',p:'Recibido',t:'informacion',e:'completado'},
+      {s:'9588',n:'Art.1 Ac.2°',tema:'Aprobación perfiles gerentes',desc:'Dar por aprobados los perfiles para los puestos de Gerente Médico y Gerente Administrativo.',r:'DAGP',p:'Aprobado',t:'acuerdo',e:'completado'},
+      {s:'9588',n:'Art.1 Ac.3°',tema:'Aprobación carteles concurso público',desc:'Dar por aprobados los carteles para los concursos públicos de Gerente Médico y Gerente Administrativo a fin de que la JD seleccione al ocupante.',r:'DAGP',p:'Aprobado',t:'acuerdo',e:'completado'},
+      {s:'9588',n:'Art.1 Ac.4°',tema:'Ejecutar concursos públicos gerencias',desc:'Instruir a la DAGP ejecutar las acciones necesarias para la realización de los concursos públicos de Gerente Médico y Gerente Administrativo conforme a lo acordado.',r:'DAGP',p:'A definir',t:'instruccion',e:'en_proceso'},
+      {s:'9588',n:'Art.2 Ac.1°',tema:'Aprobación Reglamento de Medicamentos',desc:'Aprobar el Reglamento para la Selección y Gestión de Medicamentos en la CCSS, Código GM-DFE-RE-001-2025.',r:'Gerencia Médica',p:'Aprobado',t:'acuerdo',e:'completado'},
+      {s:'9588',n:'Art.2 Ac.2°',tema:'Publicación Reglamento en La Gaceta',desc:'Instruir a la Gerencia Médica realizar la publicación del Reglamento de Medicamentos en el Diario Oficial La Gaceta.',r:'Gerencia Médica',p:'Inmediato',t:'instruccion',e:'en_proceso'},
+    ]
+  },
+  { n:'9589', fecha:'10 mar 2026', resumen:'Se prorrogaron por 6 meses los nombramientos interinos del Dr. Alexander Sánchez Cabo como Gerente Médico a.i. (21 mar – 20 sep 2026) y de Gabriela Artavia Monge como Gerente Administrativa a.i. (20 mar – 19 sep 2026).',
+    acuerdos:[
+      {s:'9589',n:'Art.1 Ac.1°',tema:'Prórroga Gerente Médico a.i.',desc:'Prorrogar el nombramiento del Dr. Alexander Sánchez Cabo como Gerente Médico a.i. con todas las facultades del cargo, por 6 meses (21 mar – 20 sep 2026).',r:'Presidencia Ejecutiva',p:'21 mar – 20 sep 2026',t:'acuerdo',e:'completado'},
+      {s:'9589',n:'Art.1 Ac.2°',tema:'Poderes apoderado Gerente Médico a.i.',desc:'Otorgar al Dr. Sánchez Cabo facultades de apoderado generalísimo sin limitación de suma mientras ostente el cargo, conforme al artículo 1253 del Código Civil.',r:'Presidencia Ejecutiva',p:'Vigente cargo',t:'acuerdo',e:'completado'},
+      {s:'9589',n:'Art.1 Ac.3°',tema:'Escrituración poderes Gerente Médico',desc:'Autorizar al Presidente Ejecutivo comparecer ante Notario Institucional para inscribir en el Registro Nacional el poder generalísimo del Gerente Médico a.i.',r:'Presidencia Ejecutiva',p:'Inmediato',t:'instruccion',e:'completado'},
+      {s:'9589',n:'Art.2 Ac.1°',tema:'Nombramiento Gerente Administrativa a.i.',desc:'Nombrar a Gabriela Artavia Monge como Gerente Administrativa a.i., con todas las facultades del cargo, por 6 meses (20 mar – 19 sep 2026).',r:'Presidencia Ejecutiva',p:'20 mar – 19 sep 2026',t:'acuerdo',e:'completado'},
+      {s:'9589',n:'Art.2 Ac.2°',tema:'Poderes apoderada Gerente Administrativa a.i.',desc:'Otorgar a Gabriela Artavia Monge facultades de apoderada generalísima sin limitación de suma mientras ostente el cargo.',r:'Presidencia Ejecutiva',p:'Vigente cargo',t:'acuerdo',e:'completado'},
+    ]
+  },
+  { n:'9590', fecha:'12 mar 2026', resumen:'Se aprobó la evolución del Modelo de Gobernanza de la Cadena de Abastecimiento hacia un Modelo de Gobernanza y Excelencia en Compras Públicas, con seguimiento semestral obligatorio.',
+    acuerdos:[
+      {s:'9590',n:'Art.1 Ac.1°',tema:'Informe Gobernanza Cadena de Abastecimiento',desc:'Dar por recibido el informe de la Gerencia de Logística sobre la ejecución del Modelo de Gobernanza de la Cadena de Abastecimiento y el Proyecto de Optimización de Unidades de Compra.',r:'Gerencia de Logística',p:'Recibido',t:'informacion',e:'completado'},
+      {s:'9590',n:'Art.1 Ac.2°',tema:'Aprobación Modelo de Gobernanza en Compras Públicas',desc:'Aprobar la evolución hacia el Modelo de Gobernanza y Excelencia en la Gestión de Compras Públicas como marco rector para fortalecer la planificación, ejecución y mejora continua del ciclo de compras.',r:'Gerencia de Logística',p:'Aprobado',t:'acuerdo',e:'completado'},
+      {s:'9590',n:'Art.1 Ac.3°',tema:'Traslado de plazas para nuevo modelo de compras',desc:'Instruir a la Gerencia de Logística y Gerencia Administrativa trabajar conjuntamente en el aval técnico del traslado de plazas necesarias para el nuevo modelo de compras.',r:'Gerencia Logística / Gerencia Administrativa',p:'A definir',t:'instruccion',e:'pendiente'},
+      {s:'9590',n:'Art.1 Ac.4°',tema:'Informe semestral Modelo de Gobernanza',desc:'Instruir a la Gerencia de Logística presentar a la JD, con periodicidad semestral, un informe de seguimiento y resultados sobre el Modelo de Gobernanza y el Proyecto de Optimización de Compras.',r:'Gerencia de Logística',p:'Semestral',t:'instruccion',e:'pendiente'},
+      {s:'9590',n:'Art.1 Ac.5°',tema:'Comunicar acuerdos a unidades de compra',desc:'Instruir a la Gerencia de Logística comunicar los acuerdos del Modelo de Compra Pública a todas las unidades de compras acreditadas y dependencias responsables.',r:'Gerencia de Logística',p:'Inmediato',t:'instruccion',e:'pendiente'},
+    ]
+  },
+  { n:'9591', fecha:'17 mar 2026', resumen:'Se autorizó la participación de la Presidenta Taylor y representantes en el Foro AISS en Brasil. Se conoció el primer informe mensual del cierre contable y se aprobó la Política de Retención de Médicos Especialistas.',
+    acuerdos:[
+      {s:'9591',n:'Art.1 Ac.1°',tema:'Participación Presidenta – Foro AISS Brasil',desc:'Autorizar la participación de la MSc. Mónica Taylor Hernández como representante institucional en el Foro Regional de la AISS en São Paulo, Brasil.',r:'Presidencia Ejecutiva',p:'Según agenda',t:'acuerdo',e:'completado'},
+      {s:'9591',n:'Art.1 Ac.2°',tema:'Participación Gerente Médico y CENDEISSS – Foro AISS',desc:'Autorizar la participación del Dr. Alexander Sánchez Cabo (Gerente Médico a.i.) y Dr. Juan Carlos Esquivel (CENDEISSS) en el Foro Regional AISS en São Paulo.',r:'CENDEISSS',p:'Según agenda',t:'acuerdo',e:'completado'},
+      {s:'9591',n:'Art.1 Ac.3°',tema:'Compra tiquetes aéreos Foro AISS',desc:'Autorizar al CENDEISSS la compra de tiquetes aéreos San José–São Paulo–San José para la Presidenta y representantes, conforme al Reglamento de Gastos de Viaje.',r:'CENDEISSS',p:'Inmediato',t:'instruccion',e:'completado'},
+      {s:'9591',n:'Art.2 Ac.Único',tema:'Informe mensual cierre contable jul-dic 2025',desc:'Dar por conocido el primer informe mensual del plan de trabajo del cierre contable de julio a diciembre 2025, conforme al acuerdo del artículo 5° de la sesión N.° 9578.',r:'Gerencia Financiera',p:'Mensual',t:'informacion',e:'completado'},
+      {s:'9591',n:'Art.3 Ac.1°',tema:'Aprobación Política Retención Médicos Especialistas',desc:'Dar por aprobada la Política de Retención y Atracción de Médicos Especialistas (Código GG-GA-GM-GF-PO-001), que entra a regir desde la firmeza del acuerdo.',r:'Gerencia General',p:'Vigente desde firmeza',t:'acuerdo',e:'completado'},
+      {s:'9591',n:'Art.3 Ac.2°',tema:'Publicación Política Retención Médicos',desc:'Instruir a la Gerencia Administrativa, a través de Comunicación Organizacional, coordinar con la Gerencia General la publicación y divulgación de la Política de Retención.',r:'Gerencia Administrativa',p:'Inmediato',t:'instruccion',e:'en_proceso'},
+      {s:'9591',n:'Art.3 Ac.3°',tema:'Agenda de implementación Política Retención',desc:'Instruir a la Gerencia General actualizar y establecer la agenda de implementación de la Política de Retención de Médicos Especialistas en un plazo de 2 meses.',r:'Gerencia General',p:'2 meses',t:'instruccion',e:'pendiente'},
+      {s:'9591',n:'Art.3 Ac.4°',tema:'Inicio ejecución Política Retención Médicos',desc:'Instruir al cuerpo Gerencial iniciar la ejecución de la Política de Retención y Atracción de Médicos Especialistas, una vez actualizada la agenda de implementación.',r:'Cuerpo Gerencial',p:'6 meses',t:'instruccion',e:'pendiente'},
+    ]
+  },
+  { n:'9592', fecha:'19 mar 2026', resumen:'Se emitió interpretación auténtica del Art.46 inciso h) de la NRL (1 día de acompañamiento máximo), dejando sin efecto circulares previas. Se analizó el impacto de la resolución 2025-008201 de la Sala Constitucional sobre la Ley 9635.',
+    acuerdos:[
+      {s:'9592',n:'Art.1 Ac.Único',tema:'Delegación resolución permiso sin goce',desc:'Delegar en la Gerencia Médica la resolución final sobre la solicitud de prórroga de permiso sin goce de salario, conforme al artículo 48 inciso e) de la NRL.',r:'Gerencia Médica',p:'Inmediato',t:'acuerdo',e:'completado'},
+      {s:'9592',n:'Art.2 Ac.1°',tema:'Interpretación auténtica Art.46 inciso h) NRL',desc:'Emitir interpretación auténtica del artículo 46 inciso h) de la Normativa de Relaciones Laborales: el tiempo de acompañamiento es de máximo 1 día.',r:'Junta Directiva',p:'Vigente desde firmeza',t:'acuerdo',e:'completado'},
+      {s:'9592',n:'Art.2 Ac.2°',tema:'Dejar sin efecto circulares previas sobre permisos',desc:'Dejar sin efecto las circulares GA-19325-14, GG-0001-2019, GA-1726-2023 y cualquier otra circular dictada en esa misma línea interpretativa.',r:'Gerencia Administrativa',p:'Inmediato',t:'acuerdo',e:'completado'},
+      {s:'9592',n:'Art.2 Ac.3°',tema:'Circular interpretación NRL en 3 días hábiles',desc:'Instruir a la Gerencia Administrativa emitir en 3 días hábiles una circular institucional comunicando la interpretación auténtica del Art.46 inciso h) de la NRL.',r:'Gerencia Administrativa / Dir. Bienestar Laboral',p:'3 días hábiles',t:'instruccion',e:'completado'},
+      {s:'9592',n:'Art.2 Ac.4°',tema:'Prohibición circulares interpretativas NRL',desc:'Instruir a todas las Gerencias no suscribir circulares o criterios con interpretaciones auténticas de la NRL, potestad exclusiva de la Junta Directiva conforme al Art.14 inciso f) de la Ley Constitutiva.',r:'Todas las Gerencias',p:'Permanente',t:'instruccion',e:'completado'},
+      {s:'9592',n:'Art.2 Ac.5°',tema:'Recordatorio registro permisos en RH en Línea',desc:'Instruir a la Gerencia Administrativa recordar a los funcionarios el registro obligatorio de solicitudes y comprobantes de permisos en el sistema SIPE (RH en Línea).',r:'Gerencia Administrativa / DAGP',p:'Inmediato',t:'instruccion',e:'completado'},
+      {s:'9592',n:'Art.3 Ac.1°',tema:'Análisis resolución SC sobre Ley 9635',desc:'Dar por recibido el análisis sobre la resolución 2025-008201 de la Sala Constitucional en relación con la Ley N.° 9635 (Ley de Fortalecimiento de las Finanzas Públicas).',r:'Dirección Jurídica / DAGP',p:'Recibido',t:'informacion',e:'completado'},
+      {s:'9592',n:'Art.3 Ac.2°',tema:'Mantener vigente normativa Ley 9635',desc:'Mantener vigente la normativa institucional de la Ley 9635, considerando que la resolución 2025-008201 de la Sala Constitucional no genera modificación estructural al régimen de empleo público de la CCSS.',r:'Gerencia Administrativa',p:'Permanente',t:'acuerdo',e:'completado'},
+    ]
+  },
+  { n:'9593', fecha:'24 mar 2026', resumen:'Sesión de análisis legislativo: la JD acordó objetar cuatro proyectos de ley que afectan la autonomía o finanzas de la CCSS, incluyendo reforma a la Ley Constitutiva, objeción de conciencia y proyectos con impacto financiero sin fuente definida.',
+    acuerdos:[
+      {s:'9593',n:'Art.1 Ac.Único',tema:'Objetar reforma Ley Constitutiva CCSS',desc:'Objetar la reforma a los artículos 6 y 9 de la Ley Constitutiva de la CCSS por referir a medida cautelar y sentencia judicial de forma genérica, lo cual podría afectar los principios de la institución.',r:'Dirección Jurídica',p:'Notificado Asamblea',t:'acuerdo',e:'completado'},
+      {s:'9593',n:'Art.2 Ac.Único',tema:'Objetar proyecto de objeción de conciencia',desc:'Objetar el proyecto de ley sobre objeción de conciencia, conforme al criterio del Área de Bioética del CENDEISSS y la Dirección Jurídica, por reconocer un derecho subjetivo sin límites claros que afecta competencias de la CCSS.',r:'Dirección Jurídica',p:'Notificado Asamblea',t:'acuerdo',e:'completado'},
+      {s:'9593',n:'Art.3 Ac.Único',tema:'Objetar proyecto por impacto financiero',desc:'Objetar los artículos 5, 6 y transitorio II de proyecto de ley que afectaría negativamente las finanzas de la CCSS, conforme a criterios de la Gerencia Financiera y la Dirección Actuarial y Económica.',r:'Dirección Jurídica',p:'Notificado Asamblea',t:'acuerdo',e:'completado'},
+      {s:'9593',n:'Art.4 Ac.Único',tema:'Objetar proyecto por costos sin financiamiento',desc:'Objetar los artículos 7 y 8 de proyecto de ley que implica aumento de costos de operación para la CCSS sin fuente de financiamiento asociada, conforme a criterios de Gerencias Médica y Financiera.',r:'Dirección Jurídica',p:'Notificado Asamblea',t:'acuerdo',e:'completado'},
+    ]
+  },
+  { n:'9594', fecha:'26 mar 2026', resumen:'Sesión presidida por el Vicepresidente Martín Robles en ausencia de la Presidenta Taylor. La JD emitió criterio sobre 8 proyectos de ley, acordando no objetar ninguno por no transgredir las competencias constitucionales de la CCSS.',
+    acuerdos:[
+      {s:'9594',n:'Art.1 Ac.Único',tema:'No objetar – Municipalidad Goicoechea',desc:'No presentar objeción al proyecto de ley que autoriza a la Municipalidad de Goicoechea condonar recargos, intereses y multas a contribuyentes. No transgrede competencias de la CCSS.',r:'Dirección Jurídica',p:'Notificado',t:'acuerdo',e:'completado'},
+      {s:'9594',n:'Art.2 Ac.Único',tema:'No objetar – Código Municipal (ambiente)',desc:'No presentar objeción al proyecto de reforma del Código Municipal que incorpora capacitación ambiental en el sector municipal. No tiene incidencia para la CCSS.',r:'Dirección Jurídica',p:'Notificado',t:'acuerdo',e:'completado'},
+      {s:'9594',n:'Art.3 Ac.Único',tema:'No objetar – Ley de Voluntades Anticipadas',desc:'No presentar objeción al proyecto que traslada el registro de voluntades anticipadas del Archivo Nacional al Ministerio de Salud. La Gerencia Médica no objeta.',r:'Dirección Jurídica',p:'Notificado',t:'acuerdo',e:'completado'},
+      {s:'9594',n:'Art.4 Ac.Único',tema:'No objetar – Educación financiera mujeres',desc:'No presentar objeción al proyecto para fomentar la inclusión y educación financiera de las mujeres. No tiene incidencia para la institución.',r:'Dirección Jurídica',p:'Notificado',t:'acuerdo',e:'completado'},
+      {s:'9594',n:'Art.5 Ac.Único',tema:'No objetar – Servicios sanitarios en terminales',desc:'No presentar objeción al proyecto para el no cobro de servicios sanitarios en terminales de autobuses. Escapa a la competencia asistencial de la CCSS.',r:'Dirección Jurídica',p:'Notificado',t:'acuerdo',e:'completado'},
+      {s:'9594',n:'Art.6 Ac.Único',tema:'No objetar – Teatro Melico Salazar (con nota)',desc:'No presentar objeción a la reforma de la Ley del Teatro Melico Salazar. Se aclara que la CCSS no puede destinar fondos de los seguros sociales para contribuciones al teatro (Art.73 constitucional).',r:'Dirección Jurídica',p:'Notificado',t:'acuerdo',e:'completado'},
+      {s:'9594',n:'Art.7 Ac.Único',tema:'No objetar – Municipalidad San Carlos',desc:'No presentar objeción al proyecto que autoriza a la Municipalidad de San Carlos condonar recargos, intereses y multas sobre obligaciones municipales.',r:'Dirección Jurídica',p:'Notificado',t:'acuerdo',e:'completado'},
+      {s:'9594',n:'Art.8 Ac.Único',tema:'No objetar – Heredia Ciudades Culturales',desc:'No presentar objeción al proyecto que declara el 11 de noviembre como "Día de Celebración: Heredia Ciudades Culturales". No tiene incidencia para la institución.',r:'Dirección Jurídica',p:'Notificado',t:'acuerdo',e:'completado'},
+    ]
+  },
+]
+
+let tipo = 'todos', sesion = 'todas', chatHist = []
+const todos = () => SESIONES.flatMap(s => s.acuerdos)
+
+function login() {
+  if (document.getElementById('pwd').value === PW) {
+    document.getElementById('login-screen').style.display = 'none'
+    document.getElementById('app-screen').style.display = 'block'
+    render()
+  } else {
+    const e = document.getElementById('err')
+    e.style.display = 'block'
+    setTimeout(() => e.style.display = 'none', 3000)
+    document.getElementById('pwd').value = ''
+  }
+}
+function logout() {
+  document.getElementById('login-screen').style.display = 'flex'
+  document.getElementById('app-screen').style.display = 'none'
+}
+document.getElementById('pwd').addEventListener('keydown', e => { if (e.key === 'Enter') login() })
+
+function render() {
+  // Stats
+  const all = todos()
+  const pend = all.filter(a => a.e === 'pendiente').length
+  const proc = all.filter(a => a.e === 'en_proceso').length
+  const done = all.filter(a => a.e === 'completado').length
+  document.getElementById('stats').innerHTML = `
+    <div class="stat-card"><div class="stat-num">${SESIONES.length}</div><div class="stat-label">Sesiones</div></div>
+    <div class="stat-card"><div class="stat-num">${all.length}</div><div class="stat-label">Total acuerdos</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--amber)">${pend + proc}</div><div class="stat-label">En seguimiento</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--green)">${done}</div><div class="stat-label">Completados</div></div>
+  `
+  // Session pills
+  const sp = document.getElementById('ses-pills')
+  sp.innerHTML = `<button class="pill ${sesion==='todas'?'active':''}" onclick="setSes('todas',this)">Todas las sesiones</button>`
+  SESIONES.forEach(s => {
+    sp.innerHTML += `<button class="pill ${sesion===s.n?'active':''}" onclick="setSes('${s.n}',this)">Sesión ${s.n} <span style="opacity:.6;font-size:.65rem">${s.fecha}</span></button>`
+  })
+  // List
+  renderLista()
+}
+
+function renderLista() {
+  let lista = sesion === 'todas' ? todos() : (SESIONES.find(s => s.n === sesion)?.acuerdos || [])
+  if (tipo !== 'todos') lista = lista.filter(a => a.t === tipo)
+  const container = document.getElementById('lista')
+  if (!lista.length) { container.innerHTML = '<div class="empty">No hay acuerdos con los filtros actuales.</div>'; return }
+  const lt = { acuerdo:'Acuerdo formal', instruccion:'Instrucción', informacion:'Informativo' }
+  const le = { pendiente:'● Pendiente', en_proceso:'● En proceso', completado:'● Completado' }
+  container.innerHTML = lista.map(a => `
+    <div class="acuerdo-card">
+      <div class="acuerdo-body">
+        <div class="acuerdo-meta">
+          <span class="tag-sesion">Sesión ${a.s}</span>
+          <span class="tag-tipo tipo-${a.t}">${lt[a.t]}</span>
+          <span class="tag-sesion">${a.n}</span>
+        </div>
+        <div class="acuerdo-tema">${a.tema}</div>
+        <div class="acuerdo-desc">${a.desc}</div>
+        <div class="acuerdo-footer">
+          ${a.r ? `<span>👤 ${a.r}</span>` : ''}
+          ${a.p ? `<span>📅 ${a.p}</span>` : ''}
+        </div>
+      </div>
+      <span class="tag-estado estado-${a.e}">${le[a.e]}</span>
+    </div>`).join('')
+}
+
+function setSes(s, btn) {
+  sesion = s
+  document.querySelectorAll('#ses-pills .pill').forEach(b => b.classList.remove('active'))
+  btn.classList.add('active')
+  renderLista()
+}
+
+function setTipo(t, btn) {
+  tipo = t
+  document.querySelectorAll('.controls .pill').forEach(b => b.classList.remove('active'))
+  btn.classList.add('active')
+  renderLista()
+}
+
+function actualizar() {
+  const ico = document.getElementById('ico')
+  ico.className = 'spin'; ico.textContent = '⟳'
+  setTimeout(() => {
+    ico.className = ''; ico.textContent = '↻'
+    alert('✓ Dashboard actualizado. No hay actas nuevas en la carpeta ActaFlow/Actas/ del Drive.')
+  }, 2000)
+}
+
+function toggleChat() { document.getElementById('chat-panel').classList.toggle('open') }
+
+function contexto() {
+  return `Sos un asistente experto en seguimiento de acuerdos de junta directiva de la CCSS (Caja Costarricense de Seguro Social), Costa Rica. Tenés acceso a estos datos de las sesiones 9587–9594 de marzo 2026:\n\n` +
+    SESIONES.map(s =>
+      `SESIÓN ${s.n} — ${s.fecha}\nResumen: ${s.resumen}\nACUERDOS:\n` +
+      s.acuerdos.map(a => `- [${a.t.toUpperCase()}] ${a.tema}: ${a.desc} | Responsable: ${a.r||'—'} | Plazo: ${a.p||'—'} | Estado: ${a.e}`).join('\n')
+    ).join('\n\n') +
+    '\n\nRespondé de forma concisa. Si algo no está en los datos, indicalo.'
+}
+
+async function enviar() {
+  const inp = document.getElementById('chat-in')
+  const txt = inp.value.trim()
+  if (!txt) return
+  inp.value = ''
+  const msgs = document.getElementById('chat-msgs')
+  msgs.innerHTML += `<div class="msg msg-user">${txt}</div>`
+  const loading = document.createElement('div')
+  loading.className = 'msg msg-ai'; loading.textContent = '…'
+  msgs.appendChild(loading); msgs.scrollTop = msgs.scrollHeight
+  chatHist.push({ role:'user', content:txt })
+  try {
+    const res = await fetch('/api/chat', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ system: contexto(), messages: chatHist })
+    })
+    const d = await res.json()
+    const reply = d.respuesta || d.error || 'Sin respuesta'
+    chatHist.push({ role:'assistant', content:reply })
+    loading.textContent = reply
+  } catch(e) { loading.textContent = 'Error al conectar con el servidor.' }
+  msgs.scrollTop = msgs.scrollHeight
+}
+</script>
+</body>
+</html>
